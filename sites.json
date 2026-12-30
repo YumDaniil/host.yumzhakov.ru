@@ -1,3 +1,9 @@
 {
-  "sites": []
+  "sites": [
+    {
+      "path": "testcheck/demo",
+      "title": "Проверочный сайт",
+      "description": "тестовый сайт сервиса"
+    }
+  ]
 }
