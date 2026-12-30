@@ -53,6 +53,11 @@
   @keyframes shine { to { background-position: 220% center; } }
   .hero p { margin: 0 auto; max-width: 620px; color: var(--muted); font-size: clamp(1rem, 1.5vw, 1.15rem); line-height: 1.55; }
   .hero code { background: rgba(110, 168, 255, .1); border: 1px solid rgba(110, 168, 255, .22); padding: 2px 7px; border-radius: 6px; color: #cfe0ff; font-size: .92em; }
+  .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 13px 24px; border-radius: 13px; border: 1px solid var(--line); background: var(--panel); color: var(--text); text-decoration: none; font-weight: 600; font-size: 15px; transition: transform .2s, border-color .2s, filter .2s; }
+  .btn:hover { transform: translateY(-2px); border-color: rgba(110, 168, 255, .5); }
+  .btn.primary { background: linear-gradient(120deg, #6ea8ff, #a78bfa); border-color: transparent; color: #06122a; }
+  .btn.primary:hover { filter: brightness(1.06); }
 
   section { padding: 34px 0; }
   .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
@@ -110,29 +115,21 @@
   </header>
 
   <section class="hero">
-    <div class="pill">статические сайты для своих</div>
+    <div class="pill">приватный хостинг для своих</div>
     <h1>Каждому сайту - своя папка</h1>
-    <p>Друзья и родственники присылают готовый сайт, а он появляется по адресу <code>host.yumzhakov.ru/имя/</code>. Здесь же - список всех сайтов.</p>
-  </section>
-
-  <section>
-    <div class="sec-head">
-      <h2>Сайты</h2>
-      <div class="count" id="count"></div>
-    </div>
-    <div class="sites" id="sites"></div>
-    <div class="empty" id="empty">
-      <strong>Пока ни одного сайта</strong>
-      Первый появится здесь, как только вы добавите папку с index.html.
+    <p>Приватный хостинг статических сайтов: создайте аккаунт, загрузите zip с файлами - сайт откроется по адресу <code>host.yumzhakov.ru/ник/сайт/</code> и будет доступен только по ссылке.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://panel.host.yumzhakov.ru/upload">Загрузить сайт</a>
+      <a class="btn" href="https://panel.host.yumzhakov.ru/register">Создать аккаунт</a>
     </div>
   </section>
 
   <section>
     <div class="sec-head"><h2>Как это работает</h2></div>
     <div class="steps">
-      <div class="step"><b>1</b><h3>Свой сайт</h3><p>Готовый сайт из HTML, CSS и JS. Главный файл - index.html, все ссылки внутри относительные.</p></div>
-      <div class="step"><b>2</b><h3>Архив</h3><p>Пришлите zip с файлами сайта. Скрипты, базы данных и PHP не поддерживаются: только статика.</p></div>
-      <div class="step"><b>3</b><h3>Ссылка</h3><p>Папка с сайтом кладётся в репозиторий, и сайт открывается по адресу host.yumzhakov.ru/имя/.</p></div>
+      <div class="step"><b>1</b><h3>Аккаунт</h3><p>Ник и пароль, без почты. Регистрация занимает минуту и открыта всем.</p></div>
+      <div class="step"><b>2</b><h3>Загрузка</h3><p>Создайте сайт в панели и загрузите zip с index.html. Только статика: HTML, CSS, JS и картинки.</p></div>
+      <div class="step"><b>3</b><h3>Ссылка</h3><p>Сайт открывается по адресу host.yumzhakov.ru/ник/сайт/ и нигде не публикуется - только у тех, у кого есть ссылка.</p></div>
     </div>
   </section>
 
@@ -144,44 +141,6 @@
 
 <script>
 (function () {
-  // Список сайтов приходит из sites.json (его обновляет панель).
-  var sitesEl = document.getElementById('sites');
-  var emptyEl = document.getElementById('empty');
-  var countEl = document.getElementById('count');
-
-  function renderSites(sites) {
-    if (!sites.length) return;
-    emptyEl.style.display = 'none';
-    countEl.textContent = sites.length + (sites.length === 1 ? ' сайт' : sites.length < 5 ? ' сайта' : ' сайтов');
-    sites.forEach(function (s, i) {
-      var a = document.createElement('a');
-      a.className = 'site reveal';
-      a.href = s.path + '/';
-      setTimeout(function () { a.classList.add('in'); }, 60 + i * 60);
-      var num = document.createElement('div'); num.className = 'num'; num.textContent = String(i + 1).padStart(2, '0');
-      var h3 = document.createElement('h3'); h3.textContent = s.title || s.path;
-      var p = document.createElement('p'); p.textContent = s.description || '';
-      var url = document.createElement('div'); url.className = 'url';
-      var u = document.createElement('span'); u.textContent = 'host.yumzhakov.ru/' + s.path + '/';
-      var arr = document.createElement('span'); arr.className = 'arrow'; arr.textContent = '→';
-      url.appendChild(u); url.appendChild(arr);
-      a.appendChild(num); a.appendChild(h3); if (s.description) a.appendChild(p); a.appendChild(url);
-      sitesEl.appendChild(a);
-    });
-  }
-
-  fetch('sites.json', { cache: 'no-store' })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (data) { if (data && Array.isArray(data.sites)) renderSites(data.sites); })
-    .catch(function () {});
-
-  // Появление блоков при прокрутке
-  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { threshold: .12 }) : null;
-  if (io) { document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); }); }
-  else { document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); }); }
-
   // Свечение за курсором
   var cur = document.getElementById('cursor');
   if (window.matchMedia('(pointer: fine)').matches) {
