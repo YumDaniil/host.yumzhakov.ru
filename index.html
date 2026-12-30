@@ -144,31 +144,36 @@
 
 <script>
 (function () {
-  // Список сайтов. Каждый объект: slug (папка), title, description.
-  var SITES = [];
-
+  // Список сайтов приходит из sites.json (его обновляет панель).
   var sitesEl = document.getElementById('sites');
   var emptyEl = document.getElementById('empty');
   var countEl = document.getElementById('count');
 
-  if (SITES.length) {
+  function renderSites(sites) {
+    if (!sites.length) return;
     emptyEl.style.display = 'none';
-    countEl.textContent = SITES.length + (SITES.length === 1 ? ' сайт' : SITES.length < 5 ? ' сайта' : ' сайтов');
-    SITES.forEach(function (s, i) {
+    countEl.textContent = sites.length + (sites.length === 1 ? ' сайт' : sites.length < 5 ? ' сайта' : ' сайтов');
+    sites.forEach(function (s, i) {
       var a = document.createElement('a');
       a.className = 'site reveal';
-      a.href = s.slug + '/';
+      a.href = s.path + '/';
+      setTimeout(function () { a.classList.add('in'); }, 60 + i * 60);
       var num = document.createElement('div'); num.className = 'num'; num.textContent = String(i + 1).padStart(2, '0');
-      var h3 = document.createElement('h3'); h3.textContent = s.title || s.slug;
+      var h3 = document.createElement('h3'); h3.textContent = s.title || s.path;
       var p = document.createElement('p'); p.textContent = s.description || '';
       var url = document.createElement('div'); url.className = 'url';
-      var u = document.createElement('span'); u.textContent = 'host.yumzhakov.ru/' + s.slug + '/';
+      var u = document.createElement('span'); u.textContent = 'host.yumzhakov.ru/' + s.path + '/';
       var arr = document.createElement('span'); arr.className = 'arrow'; arr.textContent = '→';
       url.appendChild(u); url.appendChild(arr);
       a.appendChild(num); a.appendChild(h3); if (s.description) a.appendChild(p); a.appendChild(url);
       sitesEl.appendChild(a);
     });
   }
+
+  fetch('sites.json', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (data) { if (data && Array.isArray(data.sites)) renderSites(data.sites); })
+    .catch(function () {});
 
   // Появление блоков при прокрутке
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
